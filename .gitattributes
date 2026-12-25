@@ -1,0 +1,4 @@
+* text=auto
+*.pat -text
+*.png binary
+*.ps1 text eol=crlf
