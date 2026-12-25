@@ -10,8 +10,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Input;
 using QuickLook.Common.Plugin;
 
-[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.2.1.0")]
 
 namespace QuickLook.Plugin.PATPreview
 {
@@ -97,9 +97,10 @@ namespace QuickLook.Plugin.PATPreview
                 Grid.SetRow(border, 1);
                 root.Children.Add(border);
 
+                var defaultFooter = caption + "  •  Wheel = scale, double-click = reset";
                 var footer = new TextBlock
                 {
-                    Text = caption + "  •  Wheel = scale, double-click = reset",
+                    Text = defaultFooter,
                     FontSize = 12,
                     Foreground = Brushes.Gray,
                     TextWrapping = TextWrapping.Wrap,
@@ -111,7 +112,8 @@ namespace QuickLook.Plugin.PATPreview
 
                 canvas.ScaleChanged += (s, e) =>
                 {
-                    footer.Text = caption +
+                    // Restore the original wrapping as well as the geometry.
+                    footer.Text = canvas.IsDefaultScale ? defaultFooter : caption +
                                   "  •  Scale " + canvas.ScaleText +
                                   "  •  Wheel = scale, double-click = reset";
                 };
@@ -282,6 +284,8 @@ namespace QuickLook.Plugin.PATPreview
         private double _patScale = 1.0;
 
         public event EventHandler ScaleChanged;
+
+        public bool IsDefaultScale => _patScale == 1;
 
         public string ScaleText =>
             _patScale.ToString("0.00", CultureInfo.InvariantCulture) + "×";
@@ -649,6 +653,21 @@ namespace QuickLook.Plugin.PATPreview
             if (sizes.Count == 0) return 12;
             sizes.Sort();
             var typical = sizes[sizes.Count / 2];
+            // Traced hatches sometimes encode individual short strokes with
+            // a very long blank tail. Their cycle area overestimates the
+            // useful field of view. Bound the sample before enumerating
+            // parallel members, without modifying any PAT coordinates.
+            double membersPerUnit = definition.Lines
+                .Where(line => line.DeltaY != 0)
+                .Sum(line => 1 / Math.Abs(line.DeltaY));
+            if (5 * typical * membersPerUnit > MaxOperations / 12)
+            {
+                var steps = definition.Lines.Where(line => line.DeltaY != 0)
+                    .Select(line => Math.Sqrt(line.DeltaX * line.DeltaX + line.DeltaY * line.DeltaY))
+                    .OrderBy(step => step).ToArray();
+                if (steps.Length > 0)
+                    typical = Math.Min(typical, steps[steps.Length / 2]);
+            }
             // Retain the original framing for regular, simple grids.
             var span = sizes.Count <= 5 && shortest >= typical * 0.6 && shortest < double.MaxValue
                 ? 12 * shortest : 5 * typical;
