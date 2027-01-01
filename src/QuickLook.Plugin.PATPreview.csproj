@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <TargetFramework>net462</TargetFramework>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <RootNamespace>QuickLook.Plugin.PATPreview</RootNamespace>
     <AssemblyName>QuickLook.Plugin.PATPreview</AssemblyName>
     <Platforms>AnyCPU;x64</Platforms>
@@ -44,5 +45,6 @@
 
   <ItemGroup>
     <PackageReference Include="QuickLook.Common" Version="4.5.0" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 </Project>

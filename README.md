@@ -4,6 +4,8 @@ Select a `.pat` hatch file in Windows File Explorer and press **Space**. PATQuic
 
 [**Download the plugin**](https://github.com/alazycomputer/PATQuickLook/releases/latest/download/QuickLook.Plugin.PATPreview.qlplugin) · [Download all eight sample files](https://github.com/alazycomputer/PATQuickLook/releases/latest/download/PATQuickLook-examples.zip) · [Release notes](https://github.com/alazycomputer/PATQuickLook/releases)
 
+[Develop with Codex](docs/development.md) · [Windows build results](https://github.com/alazycomputer/PATQuickLook/actions/workflows/windows.yml)
+
 ## Install
 
 1. Install and start QuickLook for Windows.
@@ -39,21 +41,20 @@ The parser reads line angles, origins, offsets and signed dash sequences. The re
 
 For files with several definitions, the viewer displays the first valid one. It reports skipped rows and unsupported SHX references. Very dense files may reach a detail limit. For traced patterns with long gaps, the renderer estimates the view from the repeat steps to avoid evaluating large empty regions.
 
-## Build and check the examples
+## Work on the plugin from another computer
 
-Use Windows, a .NET SDK with the .NET Framework 4.6.2 targeting pack, and PowerShell. Run from the repository root.
+Open this repository in Codex or clone it locally. [AGENTS.md](AGENTS.md) and the [development guide](docs/development.md) provide the project context, tests and release instructions.
 
-```powershell
-dotnet build .\src\QuickLook.Plugin.PATPreview.csproj -c Release
-if ($LASTEXITCODE) { throw "Release build failed" }
-.\src\Scripts\pack-zip.ps1
-.\tools\previews.ps1
-```
-
-The package is written to `src/QuickLook.Plugin.PATPreview.qlplugin`. The preview tool runs the built viewer on the [sample files](examples), checks for visible strokes, sends a wheel event and verifies that reset restores the original pattern pixels. It writes the default views to [docs/previews](docs/previews). To check another collection without replacing the gallery, supply both folders.
+On 64-bit Windows with a .NET SDK and PowerShell, run the following commands.
 
 ```powershell
-.\tools\previews.ps1 -InputFolder 'C:\Hatches' -OutputFolder '.\artifacts\previews'
+git clone https://github.com/alazycomputer/PATQuickLook.git
+Set-Location PATQuickLook
+.\build.ps1
 ```
+
+This builds and tests the packaged viewer against all eight examples without requiring an installed copy of QuickLook or AutoCAD. The package is written to `src/QuickLook.Plugin.PATPreview.qlplugin`. New renders go to `artifacts/previews/`.
+
+On macOS, Linux or a cloud workspace, push your branch and open the [Windows checks](https://github.com/alazycomputer/PATQuickLook/actions/workflows/windows.yml) to download the verified plugin and preview images. Running the plugin itself requires Windows.
 
 The plugin uses [QuickLook.Common 4.5.0](https://www.nuget.org/packages/QuickLook.Common/4.5.0). See [third-party notices](THIRD-PARTY-NOTICES.txt).

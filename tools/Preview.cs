@@ -15,7 +15,7 @@ internal static class Preview
 {
     const int Width = 760, Height = 620;
 
-    static RenderTargetBitmap Render(Grid view)
+    internal static RenderTargetBitmap Render(Grid view)
     {
         view.Measure(new Size(Width, Height));
         view.Arrange(new Rect(0, 0, Width, Height));
@@ -25,7 +25,7 @@ internal static class Preview
         return image;
     }
 
-    static byte[] PatternPixels(BitmapSource image)
+    internal static byte[] PatternPixels(BitmapSource image)
     {
         var region = new Int32Rect(26, 68, Width - 52, 480);
         var data = new byte[region.Width * region.Height * 4];
@@ -71,7 +71,7 @@ internal static class Preview
     }
 
     [STAThread]
-    static int Main(string[] args)
+    internal static int Main(string[] args)
     {
         if (args.Length != 2) return 2;
         Directory.CreateDirectory(args[1]);
